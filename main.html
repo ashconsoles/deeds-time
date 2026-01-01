@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Qaza Namaz Calculator</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #f4f7fb;
+  padding: 20px;
+}
+
+.container {
+  max-width: 420px;
+  margin: auto;
+  background: #fff;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+}
+
+h2 {
+  text-align: center;
+  margin-bottom: 15px;
+}
+
+label {
+  font-weight: bold;
+  display: block;
+  margin-top: 10px;
+}
+
+input {
+  width: 100%;
+  padding: 10px;
+  margin-top: 5px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+}
+
+button.calculate {
+  width: 100%;
+  margin-top: 15px;
+  padding: 12px;
+  font-size: 16px;
+  background: #2d7ff9;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.result {
+  margin-top: 15px;
+  font-weight: bold;
+  text-align: center;
+}
+
+.prayer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 10px;
+}
+
+.prayer span {
+  width: 70px;
+}
+
+.counter {
+  display: flex;
+  align-items: center;
+}
+
+.counter button {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: none;
+  font-size: 18px;
+  cursor: pointer;
+  background: #2d7ff9;
+  color: #fff;
+}
+
+.counter input {
+  width: 80px;
+  text-align: center;
+  margin: 0 8px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h2>Qaza Namaz Calculator</h2>
+
+  <label>Puberty Age (10–15 years)</label>
+  <input type="number" id="pubertyAge" min="10" max="15">
+
+  <label>Age when you started praying continuously</label>
+  <input type="number" id="startAge">
+
+  <button class="calculate" onclick="calculateQaza()">Calculate</button>
+
+  <div class="result" id="resultText"></div>
+
+  <div id="prayers" style="display:none">
+    <div class="prayer" data-name="Fajr"></div>
+    <div class="prayer" data-name="Zuhar"></div>
+    <div class="prayer" data-name="Asr"></div>
+    <div class="prayer" data-name="Magrib"></div>
+    <div class="prayer" data-name="E-sha"></div>
+    <div class="prayer" data-name="Witr"></div>
+  </div>
+</div>
+
+<script>
+function calculateQaza() {
+  const puberty = parseInt(document.getElementById('pubertyAge').value);
+  const start = parseInt(document.getElementById('startAge').value);
+
+  if (!puberty || !start || start <= puberty) {
+    alert("Please enter valid ages");
+    return;
+  }
+
+  const missedYears = start - puberty;
+  const missedDays = missedYears * 365;
+
+  document.getElementById('resultText').innerText =
+    `Missed Years: ${missedYears} | Total Days: ${missedDays}`;
+
+  const prayersDiv = document.getElementById('prayers');
+  prayersDiv.style.display = "block";
+  prayersDiv.innerHTML = "";
+
+  const prayers = ["Fajr","Zuhar","Asr","Magrib","E-sha","Witr"];
+
+  prayers.forEach(name => {
+    const row = document.createElement("div");
+    row.className = "prayer";
+
+    row.innerHTML = `
+      <span>${name}</span>
+      <div class="counter">
+        <button onclick="changeValue(this,-1)">−</button>
+        <input type="number" value="${missedDays}">
+        <button onclick="changeValue(this,1)">+</button>
+      </div>
+    `;
+
+    prayersDiv.appendChild(row);
+  });
+}
+
+function changeValue(btn, change) {
+  const input = btn.parentElement.querySelector("input");
+  let val = parseInt(input.value) || 0;
+  val += change;
+  if (val < 0) val = 0;
+  input.value = val;
+}
+</script>
+
+</body>
+</html>
